@@ -26,8 +26,10 @@ public static class AccessCatalog
     public const string EmbroiderySettings = "embroidery-settings";
     public const string Tasks = "tasks";
     public const string ManagerTasks = "manager-tasks";
+    public const string MyDay = "my-day";
     public const string Leads = "leads";
     public const string SiteRequests = "site-requests";
+    public const string Deals = "deals";
     public const string ProductionOrders = "production-orders";
     public const string FabricStock = "fabric-stock";
     public const string FabricPlanFact = "fabric-plan-fact";
@@ -97,6 +99,9 @@ public static class AccessCatalog
         new(DeskAccounting, Desks, "Стіл бухгалтера", V, Grant((RoleNames.Accountant, V)), DefaultsForSavedRoles: true, Labels: Desk),
 
         // Groups and order follow the admin menu (legacy-menu.ts), so each page sits where people find it in the menu.
+        // LEAD-001 R-17: «Мій день» is new in 2026-12; a role saved earlier gets it so managers see it right after deploy.
+        new(MyDay, Service, "Мій день", VE, Grant((RoleNames.Admin, VE), (RoleNames.Manager, VE)), DefaultsForSavedRoles: true,
+            Labels: new(View: "Бачить свої ліди і завдання на сьогодні", Edit: "Додавати собі завдання")),
         new(Leads, Service, "Ліди", VE, Grant((RoleNames.Admin, VE), (RoleNames.Manager, VE)),
             Labels: new(Edit: "Працювати з лідами")),
         new(SiteRequests, Service, "Заявки з сайту", VE, Grant((RoleNames.Admin, VE), (RoleNames.Manager, VE)),
@@ -115,6 +120,10 @@ public static class AccessCatalog
         // ACC-002 R-01: giving, changing and deleting tasks is «Завдання менеджерам» in «Адміністрування».
         new(Tasks, Service, "Мої завдання", VE, Grant((RoleNames.Admin, VE), (RoleNames.Manager, VE)),
             Labels: new(View: "Бачить свої завдання", Edit: "Змінювати статус і відмічати кроки")),
+        // DEAL-001 R-09: deals are read-only in Brevi; Edit is «Оновити з KeepinCRM». A role saved before the page gets the
+        // defaults too, so Admin and Manager see deals right after deploy.
+        new(Deals, Service, "Угоди", VE, Grant((RoleNames.Admin, VE), (RoleNames.Manager, V)), DefaultsForSavedRoles: true,
+            Labels: new(View: "Бачить угоди", Edit: "Оновлювати угоди з KeepinCRM")),
 
         new(ProductionOrders, Workshop, "Виробничі завдання", All,
             Grant((RoleNames.Admin, All), (RoleNames.Manager, All), (RoleNames.WorkshopChief, All)),
