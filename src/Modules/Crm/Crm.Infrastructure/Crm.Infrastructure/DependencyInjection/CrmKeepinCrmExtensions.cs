@@ -1,32 +1,40 @@
-using Crm.Domain.Customers.Identifiers;
-using BuildingBlocks.Domain.Identifiers.People;
+using BuildingBlocks.Infrastructure.KeepinCrm;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
-using Crm.Application.Features.Customers.Commands.SyncKeepinCrmClients;
-using Crm.Application.Abstractions.Customers;
+using Crm.Infrastructure.Adapters.Counterparties;
 using Crm.Infrastructure.Integrations.KeepinCrm;
-using Crm.Infrastructure.Persistence.Repositories.Customers;
-using Crm.Application.Abstractions.Customers.KeepinCrm;
+using Crm.Infrastructure.Integrations.KeepinCrm.Tasks;
+using Crm.Infrastructure.Persistence.Repositories;
+using Crm.Application.Abstractions.Tasks.KeepinCrm;
 using Crm.Application.Abstractions.Leads;
-using Crm.Application.Features.Customers.Commands.SyncKeepinCrmClients.Results;
 
 namespace Crm.Infrastructure.DependencyInjection;
 
 internal static class CrmKeepinCrmExtensions
 {
-    /// <summary>KeepinCRM client and lead sources, store and sync service; part of AddCrmInfrastructure.</summary>
+    /// <summary>
+    /// The KeepinCRM lead source (LEAD-001 R-16) on the shared KeepinCRM page client and read lock; part of
+    /// AddCrmInfrastructure. The client and supplier syncs live in Counterparties on the same shared client.
+    /// </summary>
     internal static IServiceCollection AddCrmKeepinCrmSync(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<KeepinCrmClientOptions>(configuration.GetSection(KeepinCrmClientOptions.Section));
-        services.AddHttpClient<IKeepinCrmClientSource, KeepinCrmClientHttpSource>(client => client.Timeout = TimeSpan.FromSeconds(30));
-        services.AddHttpClient<IKeepinCrmLeadSource, KeepinCrmLeadHttpSource>(client => client.Timeout = TimeSpan.FromSeconds(30));
-        services.AddSingleton(provider => new KeepinCrmClientSyncSettings(
-            new UserId(provider.GetRequiredService<IOptions<KeepinCrmClientOptions>>().Value.ClientOwnerUserId)));
-        services.TryAddSingleton(TimeProvider.System);
-        services.AddScoped<ICustomerKeepinSyncStore, CustomerKeepinSyncStore>();
-        services.AddScoped<KeepinCrmClientSync>();
+        services.AddKeepinCrmReading(configuration);
+        services.Configure<KeepinCrmLeadOptions>(configuration.GetSection(KeepinCrmLeadOptions.Section));
+        services.AddTransient<IKeepinCrmLeadSource, KeepinCrmLeadHttpSource>();
+        return services.AddCrmKeepinCrmTaskImport(configuration);
+    }
+
+    /// <summary>
+    /// The KeepinCRM task import (TSK-002 D4): source, and the client and lead links. Deleted with the import once
+    /// KeepinCRM is switched off.
+    /// </summary>
+    private static IServiceCollection AddCrmKeepinCrmTaskImport(this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.Configure<KeepinCrmTaskOptions>(configuration.GetSection(KeepinCrmTaskOptions.Section));
+        services.AddTransient<IKeepinCrmTaskSource, KeepinCrmTaskHttpSource>();
+        services.AddScoped<IKeepinCrmTaskCustomerLinks, KeepinCrmTaskCustomerLinks>();
+        services.AddScoped<IKeepinCrmTaskLeadLinks, KeepinCrmTaskLeadLinks>();
         return services;
     }
 }

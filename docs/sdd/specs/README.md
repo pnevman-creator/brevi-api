@@ -37,6 +37,7 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Catalog  | [Admin product category list](catalog/admin-product-list/README.md)                                      | verified 2026-07-27                                                                                                |
 | Catalog  | [Media files](catalog/media-files/README.md)                                                             | history; moved to Media MED-001                                                                                    |
 | Catalog  | [Early product snapshot](catalog/product-page/README.md)                                                 | history; superseded by 001                                                                                         |
+| Counterparties | [001 «Контрагенти»: clients and suppliers in one module (CP-001)](counterparties/001-counterparties-module/README.md) | release 1 implemented 2026-12-09; release 2 planned |
 | Crm      | [Clients, quotes and custom sewing](crm/001-clients-quotes-custom-sewing/README.md) | history only: the quote, custom sewing, PDF, delivery and archive code was removed 2026-11-04 (replaced by 003); clients stay |
 | Crm      | [002 Clients from KeepinCRM](crm/002-keepincrm-clients/README.md) | backend implemented 2026-11-02 |
 | Crm      | [003 «КП» commercial proposals (QTE-001)](crm/003-quotes/README.md) | stages 1–4 and 5a («Виріб з нуля») implemented 2026-11-04; 5b–6 planned |
@@ -45,6 +46,7 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Crm      | [006 «Ліди» (LEAD-001)](crm/006-leads/README.md) | backend implemented 2026-11-08; Admin in brevi-web |
 | Crm      | [007 «Заявки з сайту» (LEAD-002)](crm/007-site-requests/README.md) | backend implemented 2026-11-11; Admin and site in brevi-web |
 | Crm      | [008 Client and supplier cards (CARD-001)](crm/008-counterparty-cards/README.md) | backend implemented 2026-11-27; Admin cards in brevi-web |
+| Crm      | [009 KeepinCRM tasks in the task list (TSK-002)](crm/009-keepincrm-tasks/README.md) | backend implemented 2026-12-09; Admin button in brevi-web |
 | Reference | [001 Suppliers from the Calculator and KeepinCRM](reference/001-suppliers-keepincrm/README.md) | implemented 2026-11-02; live KeepinCRM run pending secret |
 | Reference | [002 Fabrics and accessories from the Calculator sheet](reference/002-fabrics-accessories-sheet/README.md) | implemented 2026-11-02 |
 | Reference | [003 Operations from the Calculator sheet](reference/003-operations-sheet/README.md) | implemented 2026-11-02 |

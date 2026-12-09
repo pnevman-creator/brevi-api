@@ -120,6 +120,10 @@ public static class AccessCatalog
         // ACC-002 R-01: giving, changing and deleting tasks is «Завдання менеджерам» in «Адміністрування».
         new(Tasks, Service, "Мої завдання", VE, Grant((RoleNames.Admin, VE), (RoleNames.Manager, VE)),
             Labels: new(View: "Бачить свої завдання", Edit: "Змінювати статус і відмічати кроки")),
+        // CP-001 R-09: «Контрагенти» (clients and suppliers) moved here from «Загальні довідники»; the key stays, so saved
+        // roles keep what they had.
+        new(Counterparties, Service, "Контрагенти", All,
+            Grant((RoleNames.Admin, All), (RoleNames.Manager, All))),
         // DEAL-001 R-09: deals are read-only in Brevi; Edit is «Оновити з KeepinCRM». A role saved before the page gets the
         // defaults too, so Admin and Manager see deals right after deploy.
         new(Deals, Service, "Угоди", VE, Grant((RoleNames.Admin, VE), (RoleNames.Manager, V)), DefaultsForSavedRoles: true,
@@ -175,8 +179,6 @@ public static class AccessCatalog
             Grant((RoleNames.Admin, All), (RoleNames.Manager, All), (RoleNames.Accountant, V))),
         new(Operations, References, "Операції", All,
             Grant((RoleNames.Admin, All), (RoleNames.Manager, All), (RoleNames.Accountant, V))),
-        new(Counterparties, References, "Контрагенти", All,
-            Grant((RoleNames.Admin, All), (RoleNames.Manager, All))),
         new(PricingParameters, References, "Параметри ціноутворення", All,
             Grant((RoleNames.Admin, All), (RoleNames.Manager, All), (RoleNames.Accountant, V))),
         new(PriceImport, References, "Імпорт цін", All,
@@ -215,9 +217,10 @@ public static class AccessCatalog
 
         // In the order of the menu group «Адміністрування»; «Користувачі», «Налаштування ШІ» and «Права доступу» are AdminOnly.
         // ACC-002 R-01: «Перегляд» also means seeing every manager's tasks; the reads stay on «Мої завдання».
+        // TSK-002: «Редагування» also imports tasks from KeepinCRM («Оновити з KeepinCRM»).
         new(ManagerTasks, Administration, "Завдання менеджерам", All, Grant((RoleNames.Admin, All)), DefaultsForSavedRoles: true,
             Labels: new(View: "Бачить завдання всіх менеджерів", Create: "Давати завдання",
-                Edit: "Змінювати завдання і «Терміново»", Delete: "Видаляти завдання")),
+                Edit: "Змінювати завдання, «Терміново» і оновлювати з KeepinCRM", Delete: "Видаляти завдання")),
         new(LeadStats, Administration, "Статистика лідів", VCE, Grant((RoleNames.Admin, VCE)),
             Labels: new(Create: "Синхронізувати зараз", Edit: "Змінювати довідники")),
         // SCH-001 R-11: Create = «Запустити зараз», Edit = schedule and on/off.

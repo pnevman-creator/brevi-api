@@ -33,12 +33,15 @@ Logs: `Sync started: <steps>`, then per step `<step> started`, its own lines, an
 
 ## keepin-suppliers
 
-Feature: [Suppliers](../../features/reference/suppliers.md), specification [REF-001](../../specs/reference/001-suppliers-keepincrm/README.md).
+Feature: [Suppliers](../../features/counterparties/suppliers.md) (module Counterparties, [CP-001](../../specs/counterparties/001-counterparties-module/README.md)), specification [REF-001](../../specs/reference/001-suppliers-keepincrm/README.md).
 
 | Setting | Where | Secret |
 | --- | --- | --- |
 | `KeepinCrm:ApiKey` | API and `brevierp-sync`, Secret Manager `keepincrm-api-key` | Yes |
 | `KeepinCrm:BaseUrl` | Optional, default `https://api.keepincrm.com/v1/` | No |
+| `KeepinCrm:RequestsPerMinute` | Optional, default 80: the pace of one run of any KeepinCRM reader (KeepinCRM allows 100 per key) | No |
+
+Every KeepinCRM step and button (suppliers, clients, leads, deals, manager tasks) reads through one shared page client and holds one PostgreSQL advisory lock while it runs, so only one reads KeepinCRM at a time; a run started meanwhile fails with «Інший обмін з KeepinCRM … уже виконується…» (409 on a button) and changes nothing. The daily job runs its steps one after another, so they never meet.
 
 The key is the same one the client's Google Sheet script kept in Script Properties as `KEEPINCRM_API_KEY`. The deploy workflow always attaches the secret to the API and the job; a deploy fails if it is missing. Create it once: Cloud Run → `brevierp-api` → Edit → Variables & Secrets → Reference a secret, name `KeepinCrm__ApiKey`, Create new secret `keepincrm-api-key`, version `latest` (this also grants the runtime service account access). Locally: `dotnet user-secrets set "KeepinCrm:ApiKey" "<key>" --project src/Bootstrapper/Host.Api/Host.Api.csproj`.
 
@@ -46,17 +49,17 @@ A run calls `GET /suppliers?page=N` with header `X-Auth-Token`, 25 per page, unt
 
 Step log: `Received N, created N, linked N, updated N, missing in KeepinCRM: ...`.
 
-On demand: admin page «Постачальники» → «Оновити з KeepinCRM» calls `POST /api/reference/suppliers/keepin-sync` (same use case, runs in the API, not the job). 503 means the key is missing, KeepinCRM did not answer, or it returned no suppliers.
+On demand: admin page «Постачальники» → «Оновити з KeepinCRM» calls `POST /api/counterparties/suppliers/keepin-sync` (old alias `/api/reference/suppliers/keepin-sync` until CP-001 release 2) (same use case, runs in the API, not the job). 503 means the key is missing, KeepinCRM did not answer, or it returned no suppliers.
 
 ## keepin-clients
 
-Feature: [Clients and quotes](../../features/crm/clients-and-quotes.md), specification [CRM-002](../../specs/crm/002-keepincrm-clients/README.md). Uses the same `KeepinCrm:ApiKey`; optional `KeepinCrm:ClientOwnerUserId` (default 1) owns new clients and `KeepinCrm:ClientMaxPages` (default 1000) stops runaway paging.
+Feature: [Clients](../../features/counterparties/customers.md) (module Counterparties), specification [CRM-002](../../specs/crm/002-keepincrm-clients/README.md). Uses the same `KeepinCrm:ApiKey`; optional `KeepinCrm:ClientOwnerUserId` (default 1) owns new clients and `KeepinCrm:ClientMaxPages` (default 1000) stops runaway paging.
 
 A run calls `GET /clients?page=N&q[lead_false]=true` until `pagination.total_pages`. Then, in one save: a client linked by `keepincrm/client/<id>` is refreshed (name, kind, active from `archived`, the «KeepinCRM» contact with phones and e-mails); a new one is created; a linked client missing from KeepinCRM is marked not used. The daily step never deletes. An error or an empty answer changes nothing.
 
 Step log: `Received N, created N, updated N, unchanged N, marked not used: ...`.
 
-On demand: `POST /api/crm/customers/keepin-sync` with `{"dryRun": true}` previews and `{"dryRun": false}` applies. The one-time transfer adds `"removeUnlinked": true` (Admin only): Brevi clients without a KeepinCRM link are deleted, those used by quotes are hidden. Always run the preview first.
+On demand: `POST /api/counterparties/customers/keepin-sync` (old alias `/api/crm/customers/keepin-sync`) with `{"dryRun": true}` previews and `{"dryRun": false}` applies. The one-time transfer adds `"removeUnlinked": true` (Admin only): Brevi clients without a KeepinCRM link are deleted, those used by quotes are hidden. Always run the preview first.
 
 ## sewing-prices
 

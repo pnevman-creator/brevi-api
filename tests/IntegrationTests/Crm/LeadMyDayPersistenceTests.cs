@@ -1,6 +1,6 @@
+using BuildingBlocks.Infrastructure.KeepinCrm;
 using Ardalis.Result;
 using BuildingBlocks.Domain.Identifiers.People;
-using Crm.Application.Abstractions.Customers.KeepinCrm;
 using Crm.Application.Abstractions.Leads;
 using Crm.Application.Abstractions.Tasks;
 using Crm.Application.Features.Leads.Commands.AssignLeadOwner;
@@ -63,7 +63,8 @@ public sealed class LeadMyDayPersistenceTests : CrmDatabaseFixture
     {
         await using var db = Context();
         var sheet = new LeadSheetSync(db, _sheet, _clock, NullLogger<LeadSheetSync>.Instance);
-        var keepin = new LeadKeepinImport(db, _keepin, _clock, NullLogger<LeadKeepinImport>.Instance);
+        var keepin = new LeadKeepinImport(db, _keepin, new KeepinCrmReadLock(Connection), _clock,
+            NullLogger<LeadKeepinImport>.Instance);
         return await new SyncLeadsHandler(sheet, keepin, _clock).Handle(new SyncLeadsCommand(), default);
     }
 
@@ -233,7 +234,7 @@ public sealed class LeadMyDayPersistenceTests : CrmDatabaseFixture
         public bool Fails { get; set; }
 
         public Task<IReadOnlyList<LeadKeepinCard>> GetAllAsync(CancellationToken cancellationToken) =>
-            Fails ? throw new KeepinCrmClientsUnavailableException("KeepinCRM недоступний.") : Task.FromResult(Cards);
+            Fails ? throw new KeepinCrmLeadsUnavailableException("KeepinCRM недоступний.") : Task.FromResult(Cards);
     }
 
     private sealed class Sheet : ILeadSheetReader
