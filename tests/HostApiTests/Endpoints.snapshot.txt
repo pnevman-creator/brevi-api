@@ -15,6 +15,7 @@ DELETE api/crm/quote-intro-templates/{id:long} | deleteCrmQuoteIntroTemplate | p
 DELETE api/crm/quotes/legacy-archive | purgeCrmLegacyArchivedQuotes | policy:access:quotes,policy:access:quotes:delete
 DELETE api/crm/quotes/{id:long} | deleteCrmQuote | policy:access:quotes,policy:access:quotes:delete
 DELETE api/crm/tasks/{id:long} | deleteCrmTask | policy:access:manager-tasks
+DELETE api/deals/{id:guid} | deleteDeal | policy:access:deals,action:delete
 DELETE api/media/files/{id:int} | deleteMediaFile | policy:access:media
 DELETE api/media/folders/{id:int} | deleteMediaFolder | policy:access:media
 DELETE api/production/fabric-norms/{modelCode} | deleteFabricNorm | policy:access:fabric-norms
@@ -125,6 +126,7 @@ GET api/crm/tasks/{id:long} | getCrmTask | policy:access:tasks
 GET api/deals | getDeals | policy:access:deals
 GET api/deals/options | getDealOptions | policy:access:deals
 GET api/deals/{id:guid} | getDeal | policy:access:deals
+GET api/deals/{id:guid}/links | getDealLinks | policy:access:deals
 GET api/media/files | searchMediaFiles | policy:access:media|model-passports
 GET api/media/files/{id:int} | getMediaFile | policy:access:media|model-passports
 GET api/media/files/{id:int}/content | getMediaFileContent | policy:access:media|model-passports,rate-limit:Upload
@@ -145,7 +147,9 @@ GET api/production/orders/quote-sources | getProductionQuoteSources | policy:acc
 GET api/production/orders/quote-sources/{quoteId:long} | getProductionQuoteDraft | policy:access:production-orders
 GET api/production/orders/{id:int} | getProductionOrder | policy:access:production-orders
 GET api/production/orders/{id:int}/history | getProductionOrderHistory | policy:access:production-orders
+GET api/production/orders/{id:int}/items/{itemId:int}/passport | getProductionItemPassport | policy:access:production-orders,rate-limit:Upload
 GET api/production/orders/{id:int}/items/{itemId:int}/work | getProductionItemWork | policy:access:work-log
+GET api/production/orders/{id:int}/passports | getProductionOrderPassports | policy:access:production-orders
 GET api/production/payroll/history/{year:int} | getPayrollYear | policy:access:payroll
 GET api/production/payroll/{month} | getPayrollMonth | policy:access:payroll
 GET api/production/payroll/{month}/employees/{employeeId:int} | getPayrollEmployee | policy:access:payroll
@@ -315,10 +319,13 @@ POST api/production/orders/{id:int}/close | closeProductionOrder | policy:access
 POST api/production/orders/{id:int}/copy | copyProductionOrder | policy:access:production-orders
 POST api/production/orders/{id:int}/files | uploadProductionOrderFile | policy:access:production-orders,action:edit,body-limit:105906176,form-limit:105906176,rate-limit:Upload
 POST api/production/orders/{id:int}/items/{itemId:int}/shipments | createProductionShipment | policy:access:production-orders
+POST api/production/orders/{id:int}/items/{itemId:int}/shipments/confirm | confirmProductionShipment | policy:access:production-orders
 POST api/production/orders/{id:int}/items/{itemId:int}/work | createProductionWork | policy:access:work-log
+POST api/production/orders/{id:int}/items/{itemId:int}/work/recalculate | recalculateProductionWork | policy:access:work-log,action:edit
 POST api/production/orders/{id:int}/reopen | reopenProductionOrder | policy:access:production-orders,action:edit
 POST api/production/orders/{id:int}/telegram | sendProductionOrderTelegram | policy:access:production-orders,action:edit
 POST api/production/payroll/adjustments/{adjustmentId:int}/void | voidPayrollAdjustment | policy:access:payroll,action:edit
+POST api/production/payroll/payments/import | importPayrollPayments | policy:access:payroll,rate-limit:HeavyOperation
 POST api/production/payroll/payments/{paymentId:int}/void | voidPayrollPayment | policy:access:payroll,action:edit
 POST api/production/payroll/{month}/adjustments | createPayrollAdjustment | policy:access:payroll
 POST api/production/payroll/{month}/close | closePayrollMonth | policy:access:payroll,action:edit
@@ -389,6 +396,7 @@ POST api/warehouse/fabric-stock/receipts | receiveFabric | policy:access:fabric-
 POST api/warehouse/fabric-stock/transfer | transferFabricStock | policy:access:fabric-stock,body-limit:50000000
 POST api/warehouse/orders/{id:int}/fabric-issues/{issueId:int}/reverse | reverseFabricIssue | policy:access:production-orders,action:edit
 POST api/warehouse/orders/{id:int}/items/{itemId:int}/fabric-issues | createFabricIssue | policy:access:production-orders
+POST api/warehouse/orders/{id:int}/items/{itemId:int}/fabric-returns | returnItemFabric | policy:access:production-orders,action:edit
 POST internal/scheduler/tick | - | anonymous
 PUT api/accounting/accounts/{id:guid} | updateFinanceAccount | policy:access:accounting
 PUT api/accounting/accounts/{id:guid}/cutover | setFinanceAccountCutover | policy:access:accounting
@@ -436,6 +444,7 @@ PUT api/crm/tasks/{id:long} | editCrmTask | policy:access:manager-tasks
 PUT api/crm/tasks/{id:long}/status | changeCrmTaskStatus | policy:access:tasks
 PUT api/crm/tasks/{id:long}/steps/{stepId:long} | markCrmTaskStep | policy:access:tasks
 PUT api/crm/tasks/{id:long}/urgent | setCrmTaskUrgent | policy:access:manager-tasks
+PUT api/deals/stages | saveDealStages | policy:access:deals,action:edit
 PUT api/deals/{id:guid} | editDeal | policy:access:deals,action:edit
 PUT api/media/files/{id:int} | updateMediaFile | policy:access:media
 PUT api/media/folders/{id:int} | updateMediaFolder | policy:access:media

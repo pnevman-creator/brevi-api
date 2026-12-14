@@ -7,6 +7,11 @@ namespace Warehouse.Application.Features.Stock.Shared.Plans;
 /// <param name="StockMeters">Metres of the pair (every line of the alias group in that colour).</param>
 /// <param name="StockAvailable">The pair minus what open orders hold of it; informational.</param>
 /// <param name="Missing">What is still to be cut: the plan minus what issues covered.</param>
+/// <param name="Returned">Metres of the planned pair returned to the stock (PRD-D74).</param>
+/// <param name="Consumed">What the item used of the part: issued minus returned.</param>
+/// <param name="CutPlan">The plan of the products cut so far, P × n / N; the whole plan once everything is cut.</param>
+/// <param name="Overuse">Used beyond the whole plan of the item (PRD-D77): a part cut does not make it overuse while the
+/// fact stays within the plan for every product; zero within the plan.</param>
 public sealed record FabricPlanPartResponse(
     string FabricCode,
     string Color,
@@ -19,4 +24,8 @@ public sealed record FabricPlanPartResponse(
     int? StockId,
     decimal StockMeters,
     decimal StockAvailable,
-    decimal Missing);
+    decimal Missing,
+    decimal Returned,
+    decimal Consumed,
+    decimal CutPlan,
+    decimal Overuse);

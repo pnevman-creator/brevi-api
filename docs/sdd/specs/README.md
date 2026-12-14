@@ -65,6 +65,7 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Production | [007 Reports and overview](production/007-workshop-reports/README.md) | stage 7 implemented 2026-11-05 |
 | Production | [008 Archive and cutover](production/008-workshop-archive/README.md) | stage 8 implemented 2026-11-05 |
 | Production | [011 Stage conveyor, sorting and item lines of «Виробничі завдання»](production/011-order-conveyor/README.md) | implemented 2026-11-11 |
+| Production | [012 Fabric, work, print and history of a task (client corrections 13.12)](production/012-task-fabric-work-print/README.md) | implemented 2026-12-14 |
 | Warehouse | [001 «Склад тканин» as its own module](warehouse/001-warehouse-module/README.md) | stage 1 (module, data move) implemented 2026-11-11 |
 | Warehouse | [002 Ledger rules, «Рух тканини», «Залишки», «Початкові залишки»](warehouse/002-ledger-rules/README.md) | stage 2 implemented 2026-11-11 |
 | Warehouse | [003 Edit, void and restore of movements](warehouse/003-movement-revisions/README.md) | stage 3 implemented 2026-11-11 |
@@ -83,6 +84,7 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Telephony | [001 «Дзвінки Binotel»: call history in the client card](telephony/001-binotel-call-history/README.md) | backend implemented 2026-12-13 |
 | Deals | [001 «Угоди»: deals kept in Brevi, filled from KeepinCRM](deals/001-deals-from-keepincrm/README.md) | backend implemented 2026-12-09 |
 | Deals | [002 «Угоди»: create and edit deals in Brevi](deals/002-deal-create-edit/README.md) | implemented 2026-12-13 |
+| Deals | [003 «Угоди»: retro bonus, stage list, responsible employee, delete](deals/003-deal-retro-bonus-stages-staff-delete/README.md) | implemented 2026-12-14 |
 | Scheduling | [001 «Фонові задачі»: one scheduler, schedules in the database](scheduling/001-background-tasks/README.md) | in progress 2026-11-14 |
 | Identity | [001 Cookie sign-in like Kedr](identity/001-cookie-sign-in/README.md) | implemented 2026-11-03; not deployed |
 | Identity | [002 «Права доступу» (ACC-001)](identity/002-access-rights/README.md) | implemented 2026-11-08 |
