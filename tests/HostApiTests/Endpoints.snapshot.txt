@@ -3,6 +3,7 @@ DELETE api/accounting/attachments/{id:guid} | deleteFinanceAttachment | policy:a
 DELETE api/accounting/categories/{id:guid} | deleteFinanceCategory | policy:access:accounting
 DELETE api/admin/access/roles/{role} | deleteRole | policy:CanManageUsers
 DELETE api/admin/users/{userId:int} | deleteStaffAccount | policy:CanManageUsers
+DELETE api/admin/users/{userId:int}/access-tokens/{tokenId:guid} | revokeStaffAccessToken | policy:CanManageUsers,policy:CookieSessionOnly,policy:Director
 DELETE api/ai/settings/key | removeAiKey | policy:RequireAdminRole
 DELETE api/content/articles/{id:int} | deleteContentArticle | policy:access:content-articles
 DELETE api/content/categories/{id:int} | deleteSiteCategory | policy:access:content-categories
@@ -22,6 +23,7 @@ DELETE api/production/fabric-norms/{modelCode} | deleteFabricNorm | policy:acces
 DELETE api/production/orders/{id:int} | deleteProductionOrder | policy:access:production-orders
 DELETE api/production/orders/{id:int}/files/{fileId:int} | deleteProductionOrderFile | policy:access:production-orders
 DELETE api/production/orders/{id:int}/shipments/{shipmentId:int} | cancelProductionShipment | policy:access:production-orders
+DELETE api/profile/access-tokens/{id:guid} | revokeMyAccessToken | policy:CookieSessionOnly,policy:OwnProfile
 DELETE api/profile/avatar | removeMyAvatar | policy:OwnProfile
 DELETE api/reference/fabric-colors/{id:int} | deleteFabricColor | policy:access:materials
 DELETE api/reference/fabrics/{id:int} | deleteFabric | policy:access:materials
@@ -32,7 +34,6 @@ DELETE api/reference/ppe-markup-rules/{id:int} | deletePpeMarkupRule | policy:ac
 DELETE api/reference/pricing-parameters/{id:int} | deletePricingParameter | policy:access:pricing-parameters
 DELETE api/reference/product-categories/{id:int} | deleteProductCategory | policy:access:product-sections
 DELETE api/reference/product-sections/{id:int} | deleteProductSection | policy:access:product-sections
-DELETE api/reference/suppliers/{id:int} | - | policy:access:counterparties
 DELETE api/reminders/non-working-days/{date} | removeReminderNonWorkingDay | policy:access:reminders
 DELETE api/reminders/tasks/{id:long} | archiveReminderTask | policy:access:reminders
 DELETE api/telephony/lines/{id:guid} | deleteInternalLine | policy:access:telephony-settings,action:edit
@@ -65,6 +66,7 @@ GET api/activity-log/entries | getActivityEntries | policy:access:activity-log
 GET api/activity-log/filters | getActivityFilters | policy:access:activity-log
 GET api/admin/access | getAccessRights | policy:CanManageUsers
 GET api/admin/users | getStaffAccounts | policy:CanManageUsers
+GET api/admin/users/{userId:int}/access-tokens | getStaffAccessTokens | policy:CanManageUsers,policy:CookieSessionOnly,policy:Director
 GET api/ai/settings | getAiSettings | policy:RequireAdminRole
 GET api/auth/session/access | getSessionAccess | signed-in
 GET api/auth/session/me | getCurrentSession | signed-in
@@ -86,8 +88,6 @@ GET api/counterparties/customers/{customerId:guid} | getCounterpartyCustomer | p
 GET api/counterparties/customers/{customerId:guid}/history | getCounterpartyCustomerHistory | policy:access:counterparties
 GET api/counterparties/customers/{customerId:guid}/notes | getCounterpartyCustomerNotes | policy:access:counterparties
 GET api/counterparties/suppliers | getCounterpartySuppliers | policy:access:counterparties
-GET api/crm/customers | - | policy:access:counterparties
-GET api/crm/customers/{customerId:guid} | - | policy:access:counterparties
 GET api/crm/embroidery/calculations | getCrmEmbroideryCalculations | policy:access:embroidery
 GET api/crm/embroidery/calculations/{id:long} | getCrmEmbroideryCalculation | policy:access:embroidery
 GET api/crm/embroidery/form | getCrmEmbroideryForm | policy:access:embroidery
@@ -160,6 +160,7 @@ GET api/production/timesheet | getTimesheetDay | policy:access:timesheet
 GET api/production/work | getWorkLog | policy:access:work-log
 GET api/production/work/choices | getWorkChoices | policy:access:work-log
 GET api/profile | getMyProfile | policy:OwnProfile
+GET api/profile/access-tokens | getMyAccessTokens | policy:CookieSessionOnly,policy:OwnProfile
 GET api/public/articles | getPublicArticles | anonymous,rate-limit:PublicRead
 GET api/public/articles/{slug} | getPublicArticle | anonymous,rate-limit:PublicRead
 GET api/public/catalog/categories | getPublicCatalogCategories | anonymous,rate-limit:PublicRead
@@ -189,7 +190,6 @@ GET api/reference/pricing-parameters | getPricingParameters | policy:CatalogRead
 GET api/reference/product-categories/admin | getAdminProductCategories | policy:access:product-sections
 GET api/reference/product-categories/store/{language} | getStoreProductCategories | anonymous,rate-limit:PublicRead
 GET api/reference/product-sections | getProductSections | policy:CatalogRead
-GET api/reference/suppliers | - | policy:access:counterparties
 GET api/reminders/chats | getReminderChats | policy:access:reminders
 GET api/reminders/non-working-days | getReminderNonWorkingDays | policy:access:reminders
 GET api/reminders/occurrences | getReminderOccurrences | policy:access:reminders
@@ -275,10 +275,6 @@ POST api/counterparties/customers/{customerId:guid}/contacts | createCounterpart
 POST api/counterparties/customers/{customerId:guid}/merge | mergeCounterpartyCustomers | policy:access:counterparties,roles:Admin
 POST api/counterparties/suppliers | createCounterpartySupplier | policy:access:counterparties
 POST api/counterparties/suppliers/keepin-sync | syncCounterpartySuppliersFromKeepinCrm | policy:access:counterparties,action:edit,rate-limit:HeavyOperation
-POST api/crm/customers | - | policy:access:counterparties
-POST api/crm/customers/keepin-sync | - | policy:access:counterparties,action:edit,rate-limit:HeavyOperation
-POST api/crm/customers/{customerId:guid}/contacts | - | policy:access:counterparties
-POST api/crm/customers/{customerId:guid}/merge | - | policy:access:counterparties,roles:Admin
 POST api/crm/embroidery/calculate | calculateCrmEmbroidery | policy:access:embroidery,action:view
 POST api/crm/embroidery/calculations | saveCrmEmbroideryCalculation | policy:access:embroidery
 POST api/crm/embroidery/calculations/import | importCrmEmbroideryArchive | policy:access:embroidery,roles:Admin,body-limit:20000000,rate-limit:HeavyOperation
@@ -336,6 +332,7 @@ POST api/production/staff | createWorkshopEmployee | policy:access:workshop-staf
 POST api/production/staff/import | importWorkshopStaff | policy:access:workshop-staff,rate-limit:HeavyOperation
 POST api/production/work/import | importProductionWork | policy:access:work-log,rate-limit:HeavyOperation
 POST api/production/work/{workId:int}/void | voidProductionWork | policy:access:work-log,action:edit
+POST api/profile/access-tokens | createMyAccessToken | policy:CookieSessionOnly,policy:OwnProfile,rate-limit:AuthLogin
 POST api/public/site-requests | submitPublicSiteRequest | anonymous,body-limit:11534336,form-limit:11534336,rate-limit:SiteRequest
 POST api/purchasing/invoices/files/{fileId}/recognize | recognizePurchaseFile | policy:access:purchase-invoices
 POST api/purchasing/invoices/recognize-new | startNewPurchaseFilesRecognition | policy:access:purchase-invoices
@@ -357,8 +354,6 @@ POST api/reference/pricing/other-costs/{code}/versions | reviseOtherCost | polic
 POST api/reference/product-categories | createProductCategory | policy:access:product-sections
 POST api/reference/product-sections | createProductSection | policy:access:product-sections
 POST api/reference/product-sections/import | importProductSections | policy:access:product-sections,rate-limit:HeavyOperation
-POST api/reference/suppliers | - | policy:access:counterparties
-POST api/reference/suppliers/keepin-sync | - | policy:access:counterparties,action:edit,rate-limit:HeavyOperation
 POST api/reminders/chats/{id:long}/test-message | sendReminderChatTest | policy:access:reminders,action:edit
 POST api/reminders/non-working-days | addReminderNonWorkingDay | policy:access:reminders
 POST api/reminders/occurrences/{id:long}/close | closeReminderOccurrence | policy:access:reminders,action:edit
@@ -409,6 +404,7 @@ PUT api/accounting/transfers/{id:guid} | updateFinanceTransfer | policy:access:a
 PUT api/admin/access/roles/{role} | saveRoleAccess | policy:CanManageUsers
 PUT api/admin/access/roles/{role}/title | renameRole | policy:CanManageUsers
 PUT api/admin/users/{userId:int}/blocked | setStaffBlocked | policy:CanManageUsers
+PUT api/admin/users/{userId:int}/cli-access | setStaffCliAccess | policy:CanManageUsers,policy:CookieSessionOnly,policy:Director
 PUT api/admin/users/{userId:int}/details | updateStaffDetails | policy:CanManageUsers
 PUT api/admin/users/{userId:int}/password | setStaffPassword | policy:CanManageUsers
 PUT api/admin/users/{userId:int}/role | changeStaffRole | policy:CanManageUsers
@@ -429,8 +425,6 @@ PUT api/counterparties/customers/{customerId:guid} | reviseCounterpartyCustomer 
 PUT api/counterparties/customers/{customerId:guid}/contacts/{contactId:guid} | reviseCounterpartyCustomerContact | policy:access:counterparties
 PUT api/counterparties/suppliers/{id:int} | updateCounterpartySupplier | policy:access:counterparties
 PUT api/counterparties/suppliers/{id:int}/brevi-fields | updateCounterpartySupplierBreviFields | policy:access:counterparties
-PUT api/crm/customers/{customerId:guid} | - | policy:access:counterparties
-PUT api/crm/customers/{customerId:guid}/contacts/{contactId:guid} | - | policy:access:counterparties
 PUT api/crm/embroidery/calculations/{id:long}/mockup | setCrmEmbroideryMockup | policy:access:embroidery
 PUT api/crm/embroidery/settings | saveCrmEmbroiderySettings | policy:access:embroidery-settings
 PUT api/crm/lead-stats/call-results/{id:long} | editCrmLeadCallResult | policy:access:lead-stats
@@ -475,8 +469,6 @@ PUT api/reference/ppe-markup-rules/{id:int} | updatePpeMarkupRule | policy:acces
 PUT api/reference/pricing-parameters/{id:int} | updatePricingParameter | policy:access:pricing-parameters
 PUT api/reference/product-categories/{id:int} | updateProductCategory | policy:access:product-sections
 PUT api/reference/product-sections/{id:int} | updateProductSection | policy:access:product-sections
-PUT api/reference/suppliers/{id:int} | - | policy:access:counterparties
-PUT api/reference/suppliers/{id:int}/brevi-fields | - | policy:access:counterparties
 PUT api/reminders/chats/{id:long} | updateReminderChat | policy:access:reminders
 PUT api/reminders/tasks/{id:long} | updateReminderTask | policy:access:reminders
 PUT api/scheduling/tasks/{key}/schedule | updateScheduledTaskSchedule | policy:access:background-tasks

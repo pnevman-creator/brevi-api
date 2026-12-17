@@ -45,6 +45,7 @@ Pricing data operations (local `Host.Seed` jobs, not HTTP), in run order:
 - [Staff accounts](identity/staff-accounts.md) — «Користувачі»: administrators and the director create, re-role, block, reset and delete staff accounts.
 - [Access rights](identity/access-rights.md) — «Права доступу»: per-role pages and actions, new roles; every work page's API checks them.
 - [Own profile](identity/own-profile.md) — «Мій кабінет»: own name and photo for every staff member; phone, email and password for administrators.
+- [CLI access tokens](identity/cli-access-tokens.md) — personal access tokens `Bearer brv_…` for the admin CLI and a terminal agent: «Мій кабінет → Токени CLI», the director's «Доступ через CLI» switch, sign-in with the owner's rights.
 
 ## Accounting
 
@@ -52,8 +53,8 @@ Pricing data operations (local `Host.Seed` jobs, not HTTP), in run order:
 
 ## Counterparties
 
-- [Clients](counterparties/customers.md) — customers and contacts from KeepinCRM: CRUD, merge, requestId replay, KeepinCRM refresh of the whole card (contacts, notes, creation date), the card's change history; `/api/counterparties/customers` (old `/api/crm/customers` aliases until CP-001 release 2).
-- [Suppliers](counterparties/suppliers.md) — CRUD, list reads and KeepinCRM refresh; delete is 409 while a fabric or accessory names the supplier; `/api/counterparties/suppliers` (old `/api/reference/suppliers` aliases until CP-001 release 2).
+- [Clients](counterparties/customers.md) — customers and contacts from KeepinCRM: CRUD, merge, requestId replay, KeepinCRM refresh of the whole card (contacts, notes, creation date), the card's change history; `/api/counterparties/customers`.
+- [Suppliers](counterparties/suppliers.md) — CRUD, list reads and KeepinCRM refresh; delete is 409 while a fabric or accessory names the supplier; `/api/counterparties/suppliers`.
 
 ## Crm
 

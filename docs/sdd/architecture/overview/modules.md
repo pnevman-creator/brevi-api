@@ -16,11 +16,11 @@ Owns «Журнал дій» in schema `activity_log`: who created, changed or d
 
 Layers: Identity.Api, Identity.Application, Identity.Contracts, Identity.Domain, Identity.Infrastructure.
 
-Aggregates: none of its own; users and roles are ASP.NET Identity tables.
+Aggregates: `AccessToken` (personal access token of the admin CLI, CLI-001); users and roles are ASP.NET Identity tables.
 
 Uses the `Contracts` of: ActivityLog, Media. `Identity.Contracts` offers: `IStaffDirectory`, `StaffRoles`. Implements ActivityLog's `IActivityActorNames`.
 
-Owns users, roles, refresh sessions, authentication, and access policies. The `api/auth/session` routes for login, refresh, logout, and the current user are implemented.
+Owns users, roles, refresh sessions, authentication, and access policies. The `api/auth/session` routes for login, refresh, logout, and the current user are implemented. A request signs in with the session cookie or, from the admin CLI, with a personal access token `Bearer brv_…` (scheme `CookieOrAccessToken`, [ADR-0026](../decisions/0026-personal-access-tokens-for-the-cli.md)); tokens are made and revoked under `/api/profile/access-tokens`, and the director switches «Доступ через CLI» per person ([CLI-001](../../specs/identity/004-cli-access-tokens/README.md)).
 
 ## Catalog
 
@@ -60,7 +60,7 @@ Aggregates (root → children): `Customer` → `CustomerContact` → `CustomerCh
 
 Uses the `Contracts` of: ActivityLog. `Counterparties.Contracts` offers: `ICustomerDirectory` (search, by KeepinCRM id, by ЄДРПОУ, internal id by public id, the active client by public id or KeepinCRM id, the phone numbers of a client's contacts for Telephony), `ISupplierDirectory` (list, by name), `ISupplierRegistry` (supplier names of a sheet import); it declares `ICustomerUsageSource`, which Crm implements, and `ISupplierUsageSource`, which Reference implements ([ADR-0019](../decisions/0019-module-graph-without-cycles.md)).
 
-Owns «Контрагенти» in schema `counterparties` with its own migration history: clients with contacts, channels, external identities and the client mutation journal (`requestId` replay), suppliers, and both KeepinCRM syncs (`Integrations/KeepinCrm/{Clients,Suppliers}`, option section `KeepinCrm`). Admin APIs live under `/api/counterparties/customers` and `/api/counterparties/suppliers` (`access:counterparties`, group «Менеджер сервісу»); until release 2 the old `/api/crm/customers` and `/api/reference/suppliers` paths are hidden aliases. Client and supplier changes reach «Журнал дій» through its outbox ([CP-001](../../specs/counterparties/001-counterparties-module/README.md), [ADR-0023](../decisions/0023-counterparties-module.md)).
+Owns «Контрагенти» in schema `counterparties` with its own migration history: clients with contacts, channels, external identities and the client mutation journal (`requestId` replay), suppliers, and both KeepinCRM syncs (`Integrations/KeepinCrm/{Clients,Suppliers}`, option section `KeepinCrm`). Admin APIs live under `/api/counterparties/customers` and `/api/counterparties/suppliers` (`access:counterparties`, group «Менеджер сервісу»); release 2 removed the old `/api/crm/customers` and `/api/reference/suppliers` aliases and the old tables. Client and supplier changes reach «Журнал дій» through its outbox ([CP-001](../../specs/counterparties/001-counterparties-module/README.md), [ADR-0023](../decisions/0023-counterparties-module.md)).
 
 ## Crm
 
