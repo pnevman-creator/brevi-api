@@ -40,6 +40,7 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Counterparties | [001 «Контрагенти»: clients and suppliers in one module (CP-001)](counterparties/001-counterparties-module/README.md) | release 1 implemented 2026-12-09; release 2 done 2026-12-16 |
 | Counterparties | [002 Full client cards from KeepinCRM and the card's change history (CP-002)](counterparties/002-keepincrm-full-client-cards/README.md) | backend implemented 2026-12-13; Admin card tabs in brevi-web |
 | Counterparties | [003 Files of a client card «Файли» (CP-003)](counterparties/003-customer-files/README.md) | backend implemented 2026-12-19; Admin tab in brevi-web |
+| Counterparties | [004 Several legal entities and names in one client card (CP-004)](counterparties/004-customer-legal-entities/README.md) | backend implemented 2026-12-21; Admin in brevi-web |
 | Crm      | [Clients, quotes and custom sewing](crm/001-clients-quotes-custom-sewing/README.md) | history only: the quote, custom sewing, PDF, delivery and archive code was removed 2026-11-04 (replaced by 003); clients stay |
 | Crm      | [002 Clients from KeepinCRM](crm/002-keepincrm-clients/README.md) | backend implemented 2026-11-02 |
 | Crm      | [003 «КП» commercial proposals (QTE-001)](crm/003-quotes/README.md) | stages 1–4 and 5a («Виріб з нуля») implemented 2026-11-04; 5b–6 planned |
@@ -77,6 +78,7 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Warehouse | [008 «Залишки» booking, free metres, latest movement](warehouse/008-stock-booking-columns/README.md) | implemented 2026-11-12 |
 | Warehouse | [009 «Що замовити» due dates and supplier](warehouse/009-to-order-dates/README.md) | implemented 2026-11-12 |
 | Warehouse | [010 «Звіти» periods and the split of issues](warehouse/010-report-periods/README.md) | implemented 2026-11-12 |
+| Warehouse | [011 «Фактична витрата» of a task item](warehouse/011-actual-usage/README.md) | implemented 2026-12-21 |
 | Ai | [001 «Налаштування ШІ»](ai/001-ai-settings/README.md) | implemented 2026-11-05 |
 | Accounting | [001 «Бухгалтерія»](accounting/001-finance/README.md) | stages 1–3 implemented 2026-11-05 |
 | Accounting | [002 Client debts from the start date (REC-001)](accounting/002-customer-receivables-start/README.md) | implemented 2026-12-20; Admin in brevi-web |

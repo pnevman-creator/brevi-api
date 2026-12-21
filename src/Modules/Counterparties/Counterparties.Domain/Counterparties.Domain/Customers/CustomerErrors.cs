@@ -22,6 +22,14 @@ public static class CustomerErrors
     public static Error KindInvalid() =>
         Error.Validation("crm.customer_kind_invalid", "Виберіть: організація або особа.", "kind");
 
+    public static Error EmployeeCountInvalid() =>
+        Error.Validation("crm.customer_employee_count_invalid",
+            "Вкажіть число або діапазон, наприклад 25 або 40–100.", "employeeCount");
+
+    public static Error ResponsibleNotFound() =>
+        Error.Validation("crm.customer_responsible_not_found",
+            "Оберіть відповідального менеджера зі списку активних співробітників.", "responsibleUserId");
+
     public static Error ContactNotFound() =>
         Error.NotFound("crm.contact_not_found", "Контакт не знайдено. Оновіть сторінку.");
 
@@ -77,5 +85,5 @@ public static class CustomerErrors
 
     public static Error MergeLimitsExceeded() =>
         Error.Conflict("crm.merge_limits_exceeded",
-            $"Після об'єднання буде більше {MaxContacts} контактів, {MaxExternalIdentities} зовнішніх ідентифікаторів, {Customer.MaxNotes} нотаток або {Customer.MaxFiles} файлів.");
+            $"Після об'єднання буде більше {MaxContacts} контактів, {MaxExternalIdentities} зовнішніх ідентифікаторів, {Customer.MaxNotes} нотаток, {Customer.MaxFiles} файлів, {Customer.MaxLegalEntities} юросіб або {Customer.MaxAliases} інших назв.");
 }

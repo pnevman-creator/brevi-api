@@ -13,7 +13,10 @@ public sealed class CustomerPageSpec : Specification<Customer, CustomerSummary>
         Query.AsNoTracking().Where(x => x.MergedIntoId == null && (actor.IsAdmin || x.OwnerId == new BuildingBlocks.Domain.Identifiers.People.UserId(actor.UserId)));
         if (active.HasValue) Query.Where(x => x.Active == active.Value);
         foreach (var pattern in SearchWords.Patterns(search))
-            Query.Where(x => EF.Functions.Like(EF.Property<string>(x, SearchWords.Column), pattern, SearchWords.Escape) || x.Contacts.Any(c => c.Channels.Any(v =>
+            Query.Where(x => EF.Functions.Like(EF.Property<string>(x, SearchWords.Column), pattern, SearchWords.Escape) ||
+                x.LegalEntities.Any(e => EF.Functions.Like(EF.Property<string>(e, SearchWords.Column), pattern, SearchWords.Escape)) ||
+                x.Aliases.Any(a => EF.Functions.Like(EF.Property<string>(a, SearchWords.Column), pattern, SearchWords.Escape)) ||
+                x.Contacts.Any(c => c.Channels.Any(v =>
                 EF.Functions.Like(EF.Property<string>(v, SearchWords.Column), pattern, SearchWords.Escape) ||
                 (v.Kind == "phone" && digits != null && digits.Length >= 5 && v.NormalizedValue.Contains(digits)))));
         Query.OrderByDescending(x => x.UpdatedAt).ThenBy(x => x.PublicId).Skip((page - 1) * pageSize).Take(pageSize);
@@ -23,6 +26,7 @@ public sealed class CustomerPageSpec : Specification<Customer, CustomerSummary>
                 .Select(i => i.ExternalId).FirstOrDefault(),
             x.Contacts.Where(c => c.Active).OrderByDescending(c => c.IsPrimary).Select(c => c.Name).FirstOrDefault(),
             x.Contacts.Where(c => c.Active).SelectMany(c => c.Channels).Where(v => v.Kind == "phone").Select(v => v.Value).ToList(),
-            x.KeepinSyncedAt));
+            x.KeepinSyncedAt, x.ActivityType, x.EmployeeCount.HasValue ? x.EmployeeCount.Value.Value : null,
+            x.ResponsibleName));
     }
 }
