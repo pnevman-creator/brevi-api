@@ -10,6 +10,7 @@ using BuildingBlocks.Domain.Events;
 using BuildingBlocks.Domain.Entity;
 using Production.Domain.Orders.Rules;
 using Production.Domain.Orders.ValueObjects;
+using Production.Domain.Work;
 
 namespace Production.Domain.Orders;
 
@@ -113,6 +114,12 @@ public sealed class ProductionOrder : DomainEventSource, IAggregateRoot
     public DateTimeOffset? DeletedAt { get; private set; }
     public int Version { get; private set; }
 
+    /// <summary>
+    /// Moves with every work recorded within the plan, so two people cannot take the same pieces left at once. It is not
+    /// <see cref="Version"/>: recording work must not make the open order forms of other people stale.
+    /// </summary>
+    public int WorkVersion { get; private set; }
+
     /// <summary>Why the order was cancelled; null unless it is «Скасоване».</summary>
     public string? CancelReason { get; private set; }
 
@@ -120,7 +127,13 @@ public sealed class ProductionOrder : DomainEventSource, IAggregateRoot
 
     public IReadOnlyList<ProductionShipment> Shipments => _shipments;
 
-    public int ShippedQuantity(ProductionItemId itemId) => _shipments.Where(x => x.ItemId == itemId).Sum(x => x.Quantity);
+    /// <summary>
+    /// Pieces of an item that left. A «Закрите» order left in full, so its items count whole even when an old order of
+    /// the «Цех» came over without shipments (PRD-D76); no shipment is made up for them.
+    /// </summary>
+    public int ShippedQuantity(ProductionItemId itemId) => Status == ProductionOrderStatus.Closed
+        ? Item(itemId).Quantity
+        : _shipments.Where(x => x.ItemId == itemId).Sum(x => x.Quantity);
 
     /// <summary>
     /// «Кількість не підтверджена» (PRD-D76): the item stands at «Фактично відвантажено» (an old order of the «Цех» kept
@@ -227,6 +240,24 @@ public sealed class ProductionOrder : DomainEventSource, IAggregateRoot
             ProductionStages.Describe(item.Stages), actorName, now));
         Touch(now);
         return true;
+    }
+
+    /// <summary>
+    /// «Додати роботу» (PRD-D35): work never goes beyond the pieces of the item left to sew or to cut, unless it is
+    /// marked «понад план» with a reason; such work does not count to the plan. <paramref name="done"/> is what the saved
+    /// records of the item already count.
+    /// </summary>
+    public DomainResult<ProductionWork> RecordWork(ProductionItemId itemId, WorkDone done, WorkEntry entry,
+        string actorName, DateTimeOffset now, RequestKey? request = null)
+    {
+        if (Status != ProductionOrderStatus.New) return ProductionOrderErrors.NotNew();
+        if (FindItem(itemId) is not { } item) return ProductionOrderErrors.ItemNotInOrder();
+        var work = ProductionWork.Record(Id, item, entry, actorName, now, request);
+        if (work.IsFailure || entry.OverPlan) return work;
+        var left = done.Left(entry.Kind, item.Quantity);
+        if (entry.Quantity > left) return ProductionWorkErrors.MoreThanLeft(entry.Kind, left, item.Quantity);
+        WorkVersion++;
+        return work;
     }
 
     /// <summary>Quantity still to ship for an item.</summary>
