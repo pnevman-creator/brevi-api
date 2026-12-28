@@ -7,6 +7,7 @@ using Warehouse.Domain.Stock;
 using Warehouse.Application.Features.Stock.Shared;
 using Warehouse.Domain.Stock.Movements;
 using Warehouse.Domain.Stock.Plans;
+using Warehouse.Domain.Stock.Plans.Facts;
 using Warehouse.Application.Features.Stock.Shared.Operations;
 using Warehouse.Application.Features.Stock.Shared.Plans;
 
@@ -36,6 +37,7 @@ public sealed class CreateFabricIssueHandler(IWarehouseProductionReader producti
         if (!item.IsOpen) return Result<ProductionItemFabricResponse>.Conflict(StockMessages.OrderClosed);
         if (item.OrderVersion != input.OrderVersion) return Result<ProductionItemFabricResponse>.Conflict(StockMessages.OrderStale);
         if (input.IssuedQuantity > Math.Max(1, item.Quantity)) return Invalid("IssuedQuantity", StockMessages.IssuedQuantity);
+        if (input.UsedProducts > Math.Max(1, item.Quantity)) return Invalid("UsedProducts", StockMessages.UsedProducts);
         var actorName = await changes.ActorNameAsync(command.Actor, cancellationToken);
         if (actorName is null) return Result<ProductionItemFabricResponse>.Forbidden(StockMessages.CannotIssue);
 
@@ -73,7 +75,7 @@ public sealed class CreateFabricIssueHandler(IWarehouseProductionReader producti
         // «Фактична витрата»: the plan itself finds the part a row closes, so its booking is lifted (WH-D71).
         if (input.IssuedQuantity is null)
         {
-            var matched = plan.Match(forms.Select(x => new FabricUse(x.Pair.Code, x.Pair.ColorKey, Layer(x.Row), x.Part)).ToList(), covered);
+            var matched = plan.Match(forms.Select(x => new FabricUse(x.Pair.Code, x.Pair.ColorKey, Role(plan, x.Row, x.Pair), x.Part)).ToList(), covered);
             forms = forms.Select((x, i) => (x.Row, x.Pair, matched[i])).ToList();
         }
 
@@ -86,9 +88,11 @@ public sealed class CreateFabricIssueHandler(IWarehouseProductionReader producti
 
         var target = item.Target;
         var cut = input.IssuedQuantity ?? plan.Quantity;
+        var compared = input.UsedProducts ?? cut;
         var issuedOn = input.Lines.Select(x => x.UsedOn ?? input.IssuedOn).Min();
         var issue = FabricIssue.Create(target, issuedOn, input.Note, actorName, now, issuedQuantity: input.IssuedQuantity,
-            operationId: new StockOperationId(input.OperationId), planVersion: plan.Version);
+            operationId: new StockOperationId(input.OperationId), planVersion: plan.Version,
+            usedProducts: input.UsedProducts);
         var left = forms.Where(x => x.Part is not null).Select(x => x.Part!).Distinct().ToDictionary(x => x,
             x => Math.Min(FabricItemPlan.ComparisonPlan(x.Meters, cut, plan.Quantity),
                 Math.Max(0m, x.Meters - covered.Of(x.Key, x.Layer, x.Meters))));
@@ -108,15 +112,16 @@ public sealed class CreateFabricIssueHandler(IWarehouseProductionReader producti
             var share = 0m;
             if (part is not null)
             {
-                // The coverage of a part goes to its lines in order, each up to its metres, the rest to the last one.
+                // The coverage of a part goes to its lines in order, each up to its metres. An issue by cutting closes the
+                // share of the products cut, so its last line takes the rest; usage closes only its metres (WH-D77).
                 var last = forms.Skip(i + 1).All(x => x.Part != part);
-                share = last ? left[part] : Math.Min(row.Meters, left[part]);
+                share = last && input.IssuedQuantity is not null ? left[part] : Math.Min(row.Meters, left[part]);
                 left[part] -= share;
             }
 
-            var layer = part?.Layer ?? Layer(row);
+            var layer = part?.Layer ?? Role(plan, row, pair);
             issue.AddLine(purpose, part?.Key,
-                part is null ? null : FabricItemPlan.ComparisonPlan(part.Meters, cut, plan.Quantity),
+                part is null ? null : FabricItemPlan.ComparisonPlan(part.Meters, compared, plan.Quantity),
                 spent.Movements, share, layer, row.Note);
         }
 
@@ -124,7 +129,7 @@ public sealed class CreateFabricIssueHandler(IWarehouseProductionReader producti
         var note = history.Note(item.OrderId, item.ItemId,
             input.IssuedQuantity is { } products
                 ? $"Видано {Meters(issue.Lines.Sum(x => x.Meters))} м на {products} шт."
-                : $"Фактична витрата {Meters(issue.Lines.Sum(x => x.Meters))} м", actorName, now);
+                : $"Фактична витрата {Meters(issue.Lines.Sum(x => x.Meters))} м{(input.UsedProducts is { } used ? $" на {used} шт." : "")}", actorName, now);
         var saved = await SaveAsync(command.Actor, input.OperationId, hash, touched, issue, forms[0].Pair, cancellationToken);
         if (saved is not null) return saved;
         await history.SendAsync(note);
@@ -154,6 +159,10 @@ public sealed class CreateFabricIssueHandler(IWarehouseProductionReader producti
             return Result<ProductionItemFabricResponse>.Conflict(StockMessages.PairStale);
         }
     }
+
+    /// <summary>The role of the fabric taken: lining left as «Верх» in the form is still lining (WH-D76).</summary>
+    private static FabricLayer? Role(FabricItemPlan plan, FabricIssueLineInput row, StockPair pair) =>
+        FabricRoles.Of(plan.Parts, pair.Code, pair.Lines[0].FabricName, Layer(row));
 
     private static FabricLayer? Layer(FabricIssueLineInput row) =>
         row.Layer is null ? null : Enum.Parse<FabricLayer>(row.Layer);
