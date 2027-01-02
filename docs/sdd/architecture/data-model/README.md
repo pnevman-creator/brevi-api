@@ -79,11 +79,23 @@ BreviERP PostgreSQL
 │   ├── Calls                          # «Дзвінки»: Binotel calls, matched to clients by phone
 │   ├── InternalLines                  # internal number → manager
 │   └── CallSyncs                      # where «Дзвінки Binotel» stopped
+├── correspondence / CorrespondenceDbContext — 5 tables + outbox + own history
+│   ├── Mailboxes                      # work Gmail of a manager: encrypted token, how far it is read
+│   ├── Letters                        # «Листування»: one row per letter, a person's choice of card
+│   ├── LetterAddresses                # participants; cards are found by the counterparts
+│   ├── LetterAttachments              # list of files (the files stay in Gmail)
+│   └── LetterCopies                   # the letter in each mailbox
 ├── shipping / ShippingDbContext — 4 tables + outbox + own history
 │   ├── AddressBooks                   # «Відправки»: one per client
 │   ├── DeliveryAddresses              # client's delivery addresses, one default
 │   ├── Shipments                      # Nova Poshta waybills with an address copy and status
 │   └── TrackingSyncs                  # last run of «Статуси Нової пошти»
+├── manager_payroll / ManagerPayrollDbContext — 5 tables + outbox + own history
+│   ├── Months                         # «Зарплата менеджерів»: a month and its working days
+│   ├── Salaries                       # days worked, one row per manager of a month
+│   ├── Payouts                        # a paid salary as it was counted
+│   ├── PayoutDeals                    # its deals; a deal is paid once
+│   └── Rates                          # percent and fixed part from a month on
 ├── media / MediaDbContext — 2 tables + own history
 │   ├── Folders                        # photo folder tree
 │   └── Files                          # photos on the CDN
@@ -159,6 +171,8 @@ BreviERP PostgreSQL
 | `warehouse` / Warehouse | [«Склад тканин»: lines, movements, issues](warehouse.md) |
 | `deals` / Deals | [«Угоди» and their lines](deals.md) |
 | `telephony` / Telephony | [Binotel calls, internal numbers, sync state](telephony.md) |
+| `correspondence` / Correspondence | [Mailboxes, letters, their addresses, files and copies](correspondence.md) |
 | `shipping` / Shipping | [Delivery addresses, Nova Poshta waybills, status task state](shipping.md) |
+| `manager_payroll` / ManagerPayroll | [Managers' salary months, payouts, rates](manager-payroll.md) |
 
 The module documents cover 28 business and Identity model tables; the [module schema decision](../../specs/platform/001-module-schemas/README.md) describes the operational migration history. Schema `counterparties` holds the client and supplier tables ([Counterparties](counterparties.md)); schema `crm` holds the КП, task, lead and site-request tables ([Crm](crm.md)); CP-001 release 2 dropped the old client tables of `crm` and `reference."Suppliers"`. The earlier counts/tree above are the historical 2026-10-21 snapshot, not a current total. Module documents explain cross-module IDs without physical FKs. After a schema change, update only the affected module and this tree if the table list or placement changed.

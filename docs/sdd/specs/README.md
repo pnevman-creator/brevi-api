@@ -50,6 +50,7 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Crm      | [007 «Заявки з сайту» (LEAD-002)](crm/007-site-requests/README.md) | backend implemented 2026-11-11; Admin and site in brevi-web |
 | Crm      | [008 Client and supplier cards (CARD-001)](crm/008-counterparty-cards/README.md) | backend implemented 2026-11-27; Admin cards in brevi-web |
 | Crm      | [009 KeepinCRM tasks in the task list (TSK-002)](crm/009-keepincrm-tasks/README.md) | backend implemented 2026-12-09; Admin button in brevi-web |
+| Crm      | [010 A lead becomes a client (LEAD-003)](crm/010-lead-to-client/README.md) | backend implemented 2026-12-30; Admin in brevi-web; three decisions wait for the client |
 | Reference | [001 Suppliers from the Calculator and KeepinCRM](reference/001-suppliers-keepincrm/README.md) | implemented 2026-11-02; live KeepinCRM run pending secret |
 | Reference | [002 Fabrics and accessories from the Calculator sheet](reference/002-fabrics-accessories-sheet/README.md) | implemented 2026-11-02 |
 | Reference | [003 Operations from the Calculator sheet](reference/003-operations-sheet/README.md) | implemented 2026-11-02 |
@@ -86,10 +87,13 @@ This is an index of project decisions and delivery; the [implemented feature map
 | Reminders | [001 Telegram deadline reminders](reminders/001-telegram-reminders/README.md) | implemented and locally verified 2026-11-01; not deployed |
 | ActivityLog | [001 «Журнал дій»: who created, changed or deleted what (ACT-001)](activity-log/001-staff-activity-log/README.md) | implemented 2026-11-16 ([audit](activity-log/001-staff-activity-log/audit.md)) |
 | Telephony | [001 «Дзвінки Binotel»: call history in the client card](telephony/001-binotel-call-history/README.md) | backend implemented 2026-12-13 |
+| Correspondence | [001 «Листування»: Gmail letters in client and lead cards (MAIL-001)](correspondence/001-client-lead-letters/README.md) | implemented 2026-12-30; mailboxes are connected by their owners |
 | Shipping | [001 «Відправки»: delivery addresses and Nova Poshta waybills in the client card](shipping/001-customer-shipments/README.md) | backend implemented 2026-12-19 |
 | Deals | [001 «Угоди»: deals kept in Brevi, filled from KeepinCRM](deals/001-deals-from-keepincrm/README.md) | backend implemented 2026-12-09 |
 | Deals | [002 «Угоди»: create and edit deals in Brevi](deals/002-deal-create-edit/README.md) | implemented 2026-12-13 |
 | Deals | [003 «Угоди»: retro bonus, stage list, responsible employee, delete](deals/003-deal-retro-bonus-stages-staff-delete/README.md) | implemented 2026-12-14 |
+| Deals | [004 Prepayment day and «Продажі за місяць»](deals/004-deal-prepayment-month-sales/README.md) | implemented 2026-12-30 |
+| ManagerPayroll | [001 «Зарплата менеджерів»](manager-payroll/001-manager-payroll/README.md) | implemented 2026-12-30 |
 | Scheduling | [001 «Фонові задачі»: one scheduler, schedules in the database](scheduling/001-background-tasks/README.md) | in progress 2026-11-14 |
 | Identity | [001 Cookie sign-in like Kedr](identity/001-cookie-sign-in/README.md) | implemented 2026-11-03; not deployed |
 | Identity | [002 «Права доступу» (ACC-001)](identity/002-access-rights/README.md) | implemented 2026-11-08 |

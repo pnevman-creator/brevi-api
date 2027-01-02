@@ -48,7 +48,7 @@ Layers: Accounting.Api, Accounting.Application, Accounting.Contracts, Accounting
 
 Aggregates (root → children): `AuditEntry`; `BankStatement` → `BankStatementLine`; `FinanceAccount`; `FinanceAttachment`; `FinanceCategory`; `FinanceCounterparty`; `FinanceTransaction`; `FinanceTransfer`.
 
-Uses the `Contracts` of: Counterparties. `Accounting.Contracts` offers: `IFinancePaymentReader`; it declares the port `Receivables/ICustomerDealTotals`, implemented by Deals ([REC-001](../../specs/accounting/002-customer-receivables-start/README.md)).
+Uses the `Contracts` of: Counterparties. `Accounting.Contracts` offers: `IFinancePaymentReader`, `Expenses/IFinanceExpenseBook` (one expense per request id of another module, used by ManagerPayroll); it declares the port `Receivables/ICustomerDealTotals`, implemented by Deals ([REC-001](../../specs/accounting/002-customer-receivables-start/README.md)).
 
 Owns «Бухгалтерія» in schema `accounting` with its own migration history: accounts and cash desks, income and expense categories and one change log (stage 1); operations, transfers, counterparties, attachments, bank import and reports follow by stage. Admin APIs live under `/api/accounting` for the Director only. Counterparties clients and suppliers are referenced by id without a database link ([ACC-001](../../specs/accounting/001-finance/README.md)).
 
@@ -58,7 +58,7 @@ Layers: Counterparties.Api, Counterparties.Application, Counterparties.Contracts
 
 Aggregates (root → children): `Customer` → `CustomerContact` → `CustomerChannel`, `CustomerExternalIdentity`, `CustomerNote`, `CustomerFile`; `Supplier`.
 
-Uses the `Contracts` of: ActivityLog, Media (`ICdnStorage`, client files on the Brevi CDN; adapter `Infrastructure/Adapters/Media`). `Counterparties.Contracts` offers: `ICustomerDirectory` (search, by KeepinCRM id, internal id by public id, the active client by public id or KeepinCRM id, the phone numbers of a client's contacts for Telephony), `ICustomerLegalEntityDirectory` (a legal entity by id, clients by tax code: Deals, Shipping, Accounting), `ISupplierDirectory` (list, by name), `ISupplierRegistry` (supplier names of a sheet import); it declares `ICustomerUsageSource`, which Crm and Shipping implement, and `ISupplierUsageSource`, which Reference implements ([ADR-0019](../decisions/0019-module-graph-without-cycles.md)).
+Uses the `Contracts` of: ActivityLog, Media (`ICdnStorage`, client files on the Brevi CDN; adapter `Infrastructure/Adapters/Media`). `Counterparties.Contracts` offers: `ILeadCustomerIntake` (similar cards for a lead, and the card that takes it), `ICustomerDirectory` (search, by KeepinCRM id, internal id by public id, the active client by public id or KeepinCRM id, the phone numbers of a client's contacts for Telephony), `ICustomerEmailDirectory` (the e-mails of a card, clients by e-mail, the current card of a merged one: Correspondence), `ICustomerLegalEntityDirectory` (a legal entity by id, clients by tax code: Deals, Shipping, Accounting), `ISupplierDirectory` (list, by name), `ISupplierRegistry` (supplier names of a sheet import); it declares `ICustomerUsageSource`, which Crm and Shipping implement, and `ISupplierUsageSource`, which Reference implements ([ADR-0019](../decisions/0019-module-graph-without-cycles.md)).
 
 Owns «Контрагенти» in schema `counterparties` with its own migration history: clients with contacts, channels, external identities, notes, history, files («Файли», [CP-003](../../specs/counterparties/003-customer-files/README.md)), legal entities and alternative names ([CP-004](../../specs/counterparties/004-customer-legal-entities/README.md)) and the client mutation journal (`requestId` replay), suppliers, and both KeepinCRM syncs (`Integrations/KeepinCrm/{Clients,Suppliers}`, option section `KeepinCrm`). Admin APIs live under `/api/counterparties/customers` and `/api/counterparties/suppliers` (`access:counterparties`, group «Менеджер сервісу»); release 2 removed the old `/api/crm/customers` and `/api/reference/suppliers` aliases and the old tables. Client and supplier changes reach «Журнал дій» through its outbox ([CP-001](../../specs/counterparties/001-counterparties-module/README.md), [ADR-0023](../decisions/0023-counterparties-module.md)).
 
@@ -68,9 +68,9 @@ Layers: Crm.Api, Crm.Application, Crm.Contracts, Crm.Domain, Crm.Infrastructure.
 
 Aggregates (root → children): `EmbroiderySavedCalculation`; `EmbroiderySettings`; `Lead` → `LeadCall`; `LeadCallResult`; `LeadCategory`; `LeadSyncState`; `ManagerTask` → `ManagerTaskEvent`, `ManagerTaskStep`; `Quote` → `QuoteEvent`, `QuoteItem`; `QuoteIntroTemplate`; `QuoteSending`; `QuoteSettings`; `SiteRequest`; `StaffMailbox`.
 
-Uses the `Contracts` of: ActivityLog, Catalog, Counterparties, Identity, Media, Reference, Reminders. `Crm.Contracts` offers: `IQuoteReader`, `IEmbroideryCalculationReader`; it declares `IQuoteOrderLinks`, which Production implements. Implements Media's `IMediaFileUsageSource` and Counterparties' `ICustomerUsageSource`.
+Uses the `Contracts` of: ActivityLog, Catalog, Counterparties, Identity, Media, Reference, Reminders. `Crm.Contracts` offers: `IQuoteReader`, `IEmbroideryCalculationReader`, `ILeadEmailDirectory` (leads and their e-mails for Correspondence); it declares `IQuoteOrderLinks`, which Production implements. Implements Media's `IMediaFileUsageSource` and Counterparties' `ICustomerUsageSource`.
 
-Crm is the «Менеджер сервісу» block: КП ([QTE-001](../../specs/crm/003-quotes/README.md)), embroidery prices, manager tasks, site requests, and leads with «Мій день» ([LEAD-001](../../specs/crm/006-leads/README.md)): one `Lead` aggregate whatever the source (AI sheet, KeepinCRM leads, the admin), with its own KeepinCRM lead source on the shared `KeepinCrm` section; deals («Угоди») are the separate module Deals. A КП, task or calculation keeps the client's ids (`QuoteCustomer`) and checks the client through its port `ICrmCustomerReader` over Counterparties' `ICustomerDirectory`. See the [feature map](../../features/crm/clients-and-quotes.md).
+Crm is the «Менеджер сервісу» block: КП ([QTE-001](../../specs/crm/003-quotes/README.md)), embroidery prices, manager tasks, site requests, and leads with «Мій день» ([LEAD-001](../../specs/crm/006-leads/README.md)): one `Lead` aggregate whatever the source (AI sheet, KeepinCRM leads, the admin), with its own KeepinCRM lead source on the shared `KeepinCrm` section; deals («Угоди») are the separate module Deals. A КП, task or calculation keeps the client's ids (`QuoteCustomer`) and checks the client through its port `ICrmCustomerReader` over Counterparties' `ICustomerDirectory`. See the [feature map](../../features/crm/clients-and-quotes.md). A lead becomes a client card through `ILeadCustomerIntake` of Counterparties ([LEAD-003](../../specs/crm/010-lead-to-client/README.md)); Crm keeps only the link.
 
 ## Deals
 
@@ -78,7 +78,7 @@ Layers: Deals.Api, Deals.Application, Deals.Contracts, Deals.Domain, Deals.Infra
 
 Aggregates (root → children): `Deal` → `DealLine`; `DealStage`.
 
-Uses the `Contracts` of: Identity (`IStaffDirectory`, the active Managers and Admins a deal may be given to, adapter `Infrastructure/Adapters/Identity`); Counterparties (`ICustomerDirectory.FindByKeepinIdsAsync`, one batch per import, to link a deal to its client; `ICustomerDirectory.FindActiveAsync` for the client a new or edited deal picks; `ICustomerLegalEntityDirectory.FindAsync` for its legal entity; adapters `Infrastructure/Adapters/Counterparties`). Accounting (implements its port `Receivables/ICustomerDealTotals`: the deal sums of a client's «Взаєморозрахунки», adapter `Infrastructure/Adapters/Accounting`, [REC-001](../../specs/accounting/002-customer-receivables-start/README.md)). `Deals.Contracts` offers the port `Links/IDealLinkCounter`: a module that links records to a deal implements it, and «Видалити» warns about them ([DEAL-003](../../specs/deals/003-deal-retro-bonus-stages-staff-delete/README.md)); none implements it yet.
+Uses the `Contracts` of: Identity (`IStaffDirectory`, the active Managers and Admins a deal may be given to, adapter `Infrastructure/Adapters/Identity`); Counterparties (`ICustomerDirectory.FindByKeepinIdsAsync`, one batch per import, to link a deal to its client; `ICustomerDirectory.FindActiveAsync` for the client a new or edited deal picks; `ICustomerLegalEntityDirectory.FindAsync` for its legal entity; adapters `Infrastructure/Adapters/Counterparties`). Accounting (implements its port `Receivables/ICustomerDealTotals`: the deal sums of a client's «Взаєморозрахунки», adapter `Infrastructure/Adapters/Accounting`, [REC-001](../../specs/accounting/002-customer-receivables-start/README.md)). `Deals.Contracts` offers `Sales/IDealSalesReader` (the deals of a month by the rule of «Продажі за місяць», used by ManagerPayroll, [DEAL-004](../../specs/deals/004-deal-prepayment-month-sales/README.md)) and the port `Links/IDealLinkCounter`: a module that links records to a deal implements it, and «Видалити» warns about them ([DEAL-003](../../specs/deals/003-deal-retro-bonus-stages-staff-delete/README.md)); none implements it yet.
 
 Owns «Угоди» in schema `deals`: what was sold or discussed with a client, its stage, funnel, responsible, total, result and lines, kept in Brevi after KeepinCRM is switched off. Made, edited and deleted in Brevi ([DEAL-002](../../specs/deals/002-deal-create-edit/README.md), [DEAL-003](../../specs/deals/003-deal-retro-bonus-stages-staff-delete/README.md): retro bonus, «Етапи угод», responsible employee, delete); also filled by the temporary import `POST /api/deals/keepincrm-import` (anti-corruption layer `Infrastructure/Integrations/KeepinCrm`, removable with the import). Admin APIs live under `/api/deals`, page `access:deals` ([DEAL-001](../../specs/deals/001-deals-from-keepincrm/README.md), [ADR-0022](../decisions/0022-deals-module.md)).
 
@@ -92,6 +92,16 @@ Uses the `Contracts` of: Counterparties (`ICustomerDirectory.FindPhoneNumbersAsy
 
 Owns «Дзвінки» in schema `telephony`: Binotel calls (webhook «API CALL COMPLETED» at `/api/telephony/binotel/webhook/{token}` and the background task «Дзвінки Binotel», which loads the history backward in 24-hour windows), internal numbers tied to managers, and the sync state. Binotel REST API behind `Infrastructure/Integrations/Binotel`; off without the secrets `binotel-key`, `binotel-secret`, `binotel-webhook-token`. Admin APIs live under `/api/telephony`, pages `access:calls` and `access:telephony-settings` ([TEL-001](../../specs/telephony/001-binotel-call-history/README.md), [ADR-0025](../decisions/0025-telephony-module.md)).
 
+## Correspondence
+
+Layers: Correspondence.Api, Correspondence.Application, Correspondence.Contracts, Correspondence.Domain, Correspondence.Infrastructure.
+
+Aggregates (root → children): `Letter` → `LetterAddress`, `LetterAttachment`, `LetterCopy`; `Mailbox`.
+
+Uses the `Contracts` of: Counterparties (`ICustomerEmailDirectory`, `ICustomerDirectory`: whose an e-mail is and which client a letter is attached to; adapter `Infrastructure/Adapters/Counterparties`), Crm (`ILeadEmailDirectory`; adapter `Infrastructure/Adapters/Crm`), Identity (`IStaffDirectory`, the name of a mailbox owner; adapter `Infrastructure/Adapters/Identity`), ActivityLog. `Correspondence.Contracts` offers nothing yet.
+
+Owns «Листування» in schema `correspondence`: the managers' work Gmail connected for reading and their letters for two years back. The background task «Листування Gmail» reads them through `Infrastructure/Integrations/Gmail`; which card a letter is in is found at each read by its addresses, and only a person's choice is stored. Sending КП stays in Crm. Admin APIs live under `/api/correspondence`, pages `access:correspondence` and `access:unsorted-letters` ([MAIL-001](../../specs/correspondence/001-client-lead-letters/README.md), [ADR-0028](../decisions/0028-correspondence-module.md)).
+
 ## Shipping
 
 Layers: Shipping.Api, Shipping.Application, Shipping.Contracts, Shipping.Domain, Shipping.Infrastructure.
@@ -101,6 +111,16 @@ Aggregates (root → children): `AddressBook` → `DeliveryAddress`; `Shipment`;
 Uses the `Contracts` of: Counterparties (`ICustomerDirectory.FindInternalIdAsync` and `FindActiveAsync`, the client of the card tab; `FindLinkKeysAsync`, merged cards; `ICustomerLegalEntityDirectory.FindAsync`, the receiving legal entity; adapter `Infrastructure/Adapters/Counterparties`), ActivityLog (`IActivityDescriber` of addresses and shipments). Implements the Counterparties port `ICustomerUsageSource` (clients with addresses or shipments). `Shipping.Contracts` offers nothing yet.
 
 Owns «Відправки» in schema `shipping`: the client's delivery addresses (one default), Nova Poshta waybills with a copy of the address and their status, the last run of the background task «Статуси Нової пошти», and its outbox. Nova Poshta API 2.0 (read only) behind `Infrastructure/Integrations/NovaPoshta`; statuses are off without the secret `nova-poshta-api-key`. Admin APIs live under `/api/shipping`, pages `access:shipments` and `access:nova-poshta-settings` ([SHP-001](../../specs/shipping/001-customer-shipments/README.md), [ADR-0027](../decisions/0027-shipping-module.md)).
+
+## ManagerPayroll
+
+Layers: ManagerPayroll.Api, ManagerPayroll.Application, ManagerPayroll.Contracts, ManagerPayroll.Domain, ManagerPayroll.Infrastructure.
+
+Aggregates (root → children): `PayrollMonth` → `ManagerSalary` → `SalaryPayout` → `PayoutDeal`; `PayrollRate`.
+
+Uses the `Contracts` of: Deals (`IDealSalesReader`, the deals of a month and why one does not count), Identity (`IStaffDirectory`, employees with the role Manager), Accounting (`IFinanceExpenseBook`, the expense of a payout) from `Infrastructure/Adapters`, ActivityLog (`IActivityDescriber` of payouts, days and rates). `ManagerPayroll.Contracts` offers nothing yet.
+
+Owns «Зарплата менеджерів» in schema `manager_payroll`: working days and days worked of a month, rates from a month on, payouts with a frozen copy of the deals, and its outbox, which writes or voids the expense in «Бухгалтерія». An unpaid salary is counted on read and stored nowhere. Admin APIs live under `/api/manager-payroll`, page `access:manager-payroll`, given to no role by default ([MPAY-001](../../specs/manager-payroll/001-manager-payroll/README.md), [ADR-0029](../decisions/0029-manager-payroll-module.md)). The workshop payroll stays in Production.
 
 ## Media
 
